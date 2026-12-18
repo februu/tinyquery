@@ -1,11 +1,11 @@
 #pragma once
-#include <sql/token.hpp>
+#include <query/token.hpp>
 #include <string_view>
 #include <vector>
 
 class Lexer {
 public:
-  std::vector<Token> tokenize(const std::string_view query);
+  std::vector<Token> tokenize(std::string_view query);
 
 private:
   std::string_view source;
@@ -16,6 +16,6 @@ private:
 
   Token lexNumber();
   Token lexIdentifierOrKeyword();
-  Token lexString();
+  Token lexQuoted(char closing, TokenType type);
   Token lexSymbol();
 };

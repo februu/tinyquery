@@ -56,8 +56,3 @@ struct Token {
   std::string_view text;
   size_t position;
 };
-
-// Two-character operators: check for <=, >=, != and <> before < and >. A ! on
-// its own is an error. Minus sign: it's only valid directly before a digit, as
-// part of a Number. End: always add it last, so the parser can look at the
-// current token without checking bounds.

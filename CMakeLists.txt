@@ -8,6 +8,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 add_executable(tq
     src/main.cpp
+    src/query/lexer.cpp
 )
 
 target_include_directories(tq PRIVATE src)
