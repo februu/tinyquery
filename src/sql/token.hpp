@@ -42,7 +42,7 @@ enum class TokenType {
   End
 };
 
-static const std::unordered_map<std::string, TokenType> keywords = {
+inline const std::unordered_map<std::string, TokenType> keywords = {
     {"SELECT", TokenType::Select}, {"WHERE", TokenType::Where},
     {"ORDER", TokenType::Order},   {"BY", TokenType::By},
     {"ASC", TokenType::Asc},       {"DESC", TokenType::Desc},
