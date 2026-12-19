@@ -9,6 +9,9 @@ Query Parser::parse() {
   expect(TokenType::Select, "SELECT");
   parseColumns(query);
 
+  if (match(TokenType::Order))
+    parseOrderBy(query);
+
   if (match(TokenType::Limit))
     parseLimit(query);
 
@@ -27,6 +30,23 @@ void Parser::parseColumns(Query &query) {
   do {
     const Token &name = expect(TokenType::Identifier, "a column name");
     query.columns.emplace_back(name.text);
+  } while (match(TokenType::Comma));
+}
+
+void Parser::parseOrderBy(Query &query) {
+  expect(TokenType::By, "BY after ORDER");
+
+  do {
+    const Token &name =
+        expect(TokenType::Identifier, "a column name after ORDER BY");
+
+    bool ascending = true;
+    if (match(TokenType::Desc))
+      ascending = false;
+    else
+      match(TokenType::Asc);
+
+    query.order_by.push_back({std::string(name.text), ascending});
   } while (match(TokenType::Comma));
 }
 

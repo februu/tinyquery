@@ -14,6 +14,7 @@ private:
 
   // parsing functions
   void parseColumns(Query &query);
+  void parseOrderBy(Query &query);
   void parseLimit(Query &query);
 
   // helpers

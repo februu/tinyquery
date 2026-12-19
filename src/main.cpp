@@ -17,6 +17,8 @@ int main(int argc, char *argv[]) {
   std::print("columns? {}\n", q.columns);
   if (q.limit.has_value())
     std::print("{}\n", q.limit.value());
+  for (const auto &o : q.order_by)
+    std::print("order by {} {}\n", o.column, o.ascending ? "ASC" : "DESC");
 
   // execute query - we need to implement a query engine that can handle basic
   // SQL operations like SELECT, WHERE
