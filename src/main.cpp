@@ -11,7 +11,6 @@ int main(int argc, char *argv[]) {
   // load csv into memory, we need to detect schema and types
 
   // parse sql query from args, some AST
-
   const auto q = Parser(Lexer{}.tokenize(argv[1])).parse();
   std::print("select all? {}\n", q.selectAll);
   std::print("columns? {}\n", q.columns);
@@ -20,8 +19,8 @@ int main(int argc, char *argv[]) {
   for (const auto &o : q.order_by)
     std::print("order by {} {}\n", o.column, o.ascending ? "ASC" : "DESC");
 
-  // execute query - we need to implement a query engine that can handle basic
-  // SQL operations like SELECT, WHERE
+  // execute query - implement a query engine (interpreter) that will process
+  // the query object
 
   // return results to file or stdout that can be piped
 
