@@ -1,0 +1,23 @@
+#pragma once
+#include <query/query.hpp>
+#include <query/token.hpp>
+#include <vector>
+
+class Parser {
+public:
+  explicit Parser(std::vector<Token> tokens) : tokens(std::move(tokens)) {}
+  Query parse();
+
+private:
+  std::vector<Token> tokens;
+  size_t pos = 0;
+
+  // parsing functions
+  void parseColumns(Query &query);
+  void parseLimit(Query &query);
+
+  // helpers
+  bool check(TokenType type) const;
+  bool match(TokenType type);
+  const Token &expect(TokenType type, const char *what);
+};

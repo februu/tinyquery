@@ -1,5 +1,7 @@
 #include <cstdlib>
+#include <print>
 #include <query/lexer.hpp>
+#include <query/parser.hpp>
 
 int main(int argc, char *argv[]) {
 
@@ -10,8 +12,11 @@ int main(int argc, char *argv[]) {
 
   // parse sql query from args, some AST
 
-  Lexer lexer;
-  lexer.tokenize(argv[1]);
+  const auto q = Parser(Lexer{}.tokenize(argv[1])).parse();
+  std::print("select all? {}\n", q.selectAll);
+  std::print("columns? {}\n", q.columns);
+  if (q.limit.has_value())
+    std::print("{}\n", q.limit.value());
 
   // execute query - we need to implement a query engine that can handle basic
   // SQL operations like SELECT, WHERE
