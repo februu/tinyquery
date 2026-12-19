@@ -49,7 +49,7 @@ unsigned char Lexer::peek() const {
 }
 
 Token Lexer::lexNumber() {
-  const size_t start = position;
+  const auto start = position;
 
   if (current() == '-')
     position++;
@@ -66,7 +66,7 @@ Token Lexer::lexNumber() {
 }
 
 Token Lexer::lexIdentifierOrKeyword() {
-  const size_t start = position;
+  const auto start = position;
 
   while (std::isalnum(current()) || current() == '_')
     position++;
@@ -81,10 +81,10 @@ Token Lexer::lexIdentifierOrKeyword() {
 }
 
 Token Lexer::lexQuoted(char closing, TokenType type) {
-  const size_t start = position;
+  const auto start = position;
   position++; // skip opening ' or [
-  const size_t content_start = position;
-  const char *what =
+  const auto content_start = position;
+  const auto *what =
       type == TokenType::String ? "string" : "bracketed identifier";
 
   while (current() != closing) {
@@ -106,7 +106,7 @@ Token Lexer::lexQuoted(char closing, TokenType type) {
 }
 
 Token Lexer::lexSymbol() {
-  const size_t start = position;
+  const auto start = position;
   const auto c = current();
   const auto next = peek();
   TokenType type;

@@ -28,7 +28,7 @@ void Parser::parseColumns(Query &query) {
     return;
   }
   do {
-    const Token &name = expect(TokenType::Identifier, "a column name");
+    const auto &name = expect(TokenType::Identifier, "a column name");
     query.columns.emplace_back(name.text);
   } while (match(TokenType::Comma));
 }
@@ -37,10 +37,10 @@ void Parser::parseOrderBy(Query &query) {
   expect(TokenType::By, "BY after ORDER");
 
   do {
-    const Token &name =
+    const auto &name =
         expect(TokenType::Identifier, "a column name after ORDER BY");
 
-    bool ascending = true;
+    auto ascending = true;
     if (match(TokenType::Desc))
       ascending = false;
     else
@@ -51,8 +51,8 @@ void Parser::parseOrderBy(Query &query) {
 }
 
 void Parser::parseLimit(Query &query) {
-  const Token &number = expect(TokenType::Number, "a number after LIMIT");
-  const char *last = number.text.data() + number.text.size();
+  const auto &number = expect(TokenType::Number, "a number after LIMIT");
+  const auto *last = number.text.data() + number.text.size();
 
   size_t value = 0;
   const auto [end, error] = std::from_chars(number.text.data(), last, value);
@@ -77,7 +77,7 @@ bool Parser::match(TokenType type) {
 
 const Token &Parser::expect(TokenType type, const char *what) {
   if (!check(type)) {
-    const Token &got = tokens[pos];
+    const auto &got = tokens[pos];
     throw std::runtime_error("Expected " + std::string(what) + " at position " +
                              std::to_string(got.position) + ", got '" +
                              std::string(got.text) + "'");
