@@ -16,6 +16,7 @@ private:
   void parseColumns(Query &query);
   void parseOrderBy(Query &query);
   void parseLimit(Query &query);
+  void parseWhere(Query &query);
 
   // helpers
   bool check(TokenType type) const;

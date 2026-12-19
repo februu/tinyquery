@@ -9,6 +9,9 @@ Query Parser::parse() {
   expect(TokenType::Select, "SELECT");
   parseColumns(query);
 
+  if (match(TokenType::Where))
+    parseWhere(query);
+
   if (match(TokenType::Order))
     parseOrderBy(query);
 
@@ -62,6 +65,10 @@ void Parser::parseLimit(Query &query) {
                              std::string(number.text) + "'");
 
   query.limit = value;
+}
+
+void Parser::parseWhere(Query &query) {
+  throw std::runtime_error("WHERE is not supported yet");
 }
 
 // == HELPERS ==
