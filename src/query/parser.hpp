@@ -1,4 +1,5 @@
 #pragma once
+#include <memory>
 #include <query/query.hpp>
 #include <query/token.hpp>
 #include <vector>
@@ -17,6 +18,9 @@ private:
   void parseOrderBy(Query &query);
   void parseLimit(Query &query);
   void parseWhere(Query &query);
+  std::unique_ptr<Expression> parseComparison();
+  std::unique_ptr<Expression> parseAnd();
+  Value parseValue();
 
   // helpers
   bool check(TokenType type) const;

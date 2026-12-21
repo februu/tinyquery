@@ -67,8 +67,59 @@ void Parser::parseLimit(Query &query) {
   query.limit = value;
 }
 
-void Parser::parseWhere(Query &query) {
-  throw std::runtime_error("WHERE is not supported yet");
+void Parser::parseWhere(Query &query) { query.where = parseAnd(); }
+
+static bool isComparisonOperator(TokenType type) {
+  return type == TokenType::Equal || type == TokenType::NotEqual ||
+         type == TokenType::Less || type == TokenType::LessEqual ||
+         type == TokenType::Greater || type == TokenType::GreaterEqual;
+}
+
+std::unique_ptr<Expression> Parser::parseComparison() {
+  auto expr = std::make_unique<Expression>();
+  expr->kind = Expression::Kind::Comparison;
+
+  expr->left = parseValue();
+  const Token &op = tokens[position];
+  if (!isComparisonOperator(op.type))
+    throw std::runtime_error("Expected =, !=, <, <=, > or >= at position " +
+                             std::to_string(op.position) + ", got '" +
+                             std::string(op.text) + "'");
+
+  position++;
+  expr->operator_ = op.type;
+  expr->right = parseValue();
+
+  return expr;
+}
+
+Value Parser::parseValue() {
+  const Token &token = tokens[position];
+
+  if (match(TokenType::Identifier))
+    return {Value::Kind::Column, std::string(token.text)};
+  if (match(TokenType::Number))
+    return {Value::Kind::Number, std::string(token.text)};
+  if (match(TokenType::String))
+    return {Value::Kind::String, std::string(token.text)};
+
+  throw std::runtime_error("Expected a column, number or string at position " +
+                           std::to_string(token.position) + ", got '" +
+                           std::string(token.text) + "'");
+}
+
+std::unique_ptr<Expression> Parser::parseAnd() {
+  auto left = parseComparison();
+
+  while (match(TokenType::And)) {
+    auto node = std::make_unique<Expression>();
+    node->kind = Expression::Kind::And;
+    node->left_side = std::move(left);
+    node->right_side = parseComparison();
+    left = std::move(node);
+  }
+
+  return left;
 }
 
 // == HELPERS ==

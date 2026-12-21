@@ -3,6 +3,24 @@
 #include <query/lexer.hpp>
 #include <query/parser.hpp>
 
+void printExpression(const Expression &e) {
+  switch (e.kind) {
+  case Expression::Kind::Comparison:
+    std::print("({} <op {}> {})", e.left.text, static_cast<int>(e.operator_),
+               e.right.text);
+    break;
+  case Expression::Kind::And:
+    std::print("(");
+    printExpression(*e.left_side);
+    std::print(" AND ");
+    printExpression(*e.right_side);
+    std::print(")");
+    break;
+  default:
+    std::print("?");
+  }
+}
+
 int main(int argc, char *argv[]) {
 
   if (argc < 2)
@@ -18,6 +36,11 @@ int main(int argc, char *argv[]) {
     std::print("{}\n", q.limit.value());
   for (const auto &o : q.order_by)
     std::print("order by {} {}\n", o.column, o.ascending ? "ASC" : "DESC");
+  if (q.where) {
+    std::print("where: ");
+    printExpression(*q.where);
+    std::print("\n");
+  }
 
   // execute query - implement a query engine (interpreter) that will process
   // the query object
