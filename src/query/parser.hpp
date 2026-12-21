@@ -21,6 +21,8 @@ private:
   std::unique_ptr<Expression> parseComparison();
   std::unique_ptr<Expression> parseOr();
   std::unique_ptr<Expression> parseAnd();
+  std::unique_ptr<Expression> parseNot();
+  std::unique_ptr<Expression> parseInnerExpression();
   Value parseValue();
 
   // helpers

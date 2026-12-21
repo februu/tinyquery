@@ -123,17 +123,38 @@ std::unique_ptr<Expression> Parser::parseOr() {
 }
 
 std::unique_ptr<Expression> Parser::parseAnd() {
-  auto left = parseComparison();
+  auto left = parseNot();
 
   while (match(TokenType::And)) {
     auto node = std::make_unique<Expression>();
     node->kind = Expression::Kind::And;
     node->left_side = std::move(left);
-    node->right_side = parseComparison();
+    node->right_side = parseNot();
     left = std::move(node);
   }
 
   return left;
+}
+
+std::unique_ptr<Expression> Parser::parseNot() {
+  if (match(TokenType::Not)) {
+    auto node = std::make_unique<Expression>();
+    node->kind = Expression::Kind::Not;
+    node->left_side = parseNot();
+    return node;
+  }
+
+  return parseInnerExpression();
+}
+
+std::unique_ptr<Expression> Parser::parseInnerExpression() {
+  if (match(TokenType::LeftParen)) {
+    auto inside = parseOr();
+    expect(TokenType::RightParen, "')'");
+    return inside;
+  }
+
+  return parseComparison();
 }
 
 // == HELPERS ==
