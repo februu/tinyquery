@@ -12,7 +12,7 @@ struct Value {
 };
 
 struct Expression {
-  enum class Kind { Comparison, And, Or, Not };
+  enum class Kind { Comparison, IsNull, IsNotNull, And, Or, Not };
   Kind kind;
 
   // used when kind == Comparison

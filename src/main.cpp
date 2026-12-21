@@ -28,6 +28,12 @@ void printExpression(const Expression &e) {
     printExpression(*e.left_side);
     std::print(")");
     break;
+  case Expression::Kind::IsNull:
+    std::print("({} IS NULL)", e.left.text);
+    break;
+  case Expression::Kind::IsNotNull:
+    std::print("({} IS NOT NULL)", e.left.text);
+    break;
   default:
     std::print("?");
   }

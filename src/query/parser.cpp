@@ -77,9 +77,22 @@ static bool isComparisonOperator(TokenType type) {
 
 std::unique_ptr<Expression> Parser::parseComparison() {
   auto expr = std::make_unique<Expression>();
+  expr->left = parseValue();
+
+  // value IS [NOT] NULL
+  if (match(TokenType::Is)) {
+    if (match(TokenType::Not))
+      expr->kind = Expression::Kind::IsNotNull;
+    else
+      expr->kind = Expression::Kind::IsNull;
+
+    expect(TokenType::Null, "NULL after IS");
+    return expr;
+  }
+
+  // value op value
   expr->kind = Expression::Kind::Comparison;
 
-  expr->left = parseValue();
   const Token &op = tokens[position];
   if (!isComparisonOperator(op.type))
     throw std::runtime_error("Expected =, !=, <, <=, > or >= at position " +
@@ -94,6 +107,12 @@ std::unique_ptr<Expression> Parser::parseComparison() {
 }
 
 Value Parser::parseValue() {
+
+  if (check(TokenType::Null))
+    throw std::runtime_error(
+        "Use IS NULL / IS NOT NULL to check for NULL, at position " +
+        std::to_string(tokens[position].position));
+
   const Token &token = tokens[position];
 
   if (match(TokenType::Identifier))
