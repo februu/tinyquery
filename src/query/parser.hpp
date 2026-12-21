@@ -10,7 +10,7 @@ public:
 
 private:
   std::vector<Token> tokens;
-  size_t pos = 0;
+  size_t position = 0;
 
   // parsing functions
   void parseColumns(Query &query);

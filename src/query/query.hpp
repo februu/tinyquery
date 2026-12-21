@@ -17,12 +17,12 @@ struct Expression {
 
   // used when kind == Comparison
   Value left;
-  TokenType op;
+  TokenType operator_;
   Value right;
 
   // used when kind == And / Or / Not
-  std::unique_ptr<Expression> lhs;
-  std::unique_ptr<Expression> rhs;
+  std::unique_ptr<Expression> left_side;
+  std::unique_ptr<Expression> right_side;
 };
 
 struct OrderBy {

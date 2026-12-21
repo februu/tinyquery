@@ -73,21 +73,23 @@ void Parser::parseWhere(Query &query) {
 
 // == HELPERS ==
 
-bool Parser::check(TokenType type) const { return tokens[pos].type == type; }
+bool Parser::check(TokenType type) const {
+  return tokens[position].type == type;
+}
 
 bool Parser::match(TokenType type) {
   if (!check(type))
     return false;
-  pos++;
+  position++;
   return true;
 }
 
 const Token &Parser::expect(TokenType type, const char *what) {
   if (!check(type)) {
-    const auto &got = tokens[pos];
+    const auto &got = tokens[position];
     throw std::runtime_error("Expected " + std::string(what) + " at position " +
                              std::to_string(got.position) + ", got '" +
                              std::string(got.text) + "'");
   }
-  return tokens[pos++];
+  return tokens[position++];
 }
