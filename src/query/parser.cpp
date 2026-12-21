@@ -1,9 +1,20 @@
 #include <charconv>
+#include <query/lexer.hpp>
 #include <query/parser.hpp>
 #include <stdexcept>
 #include <string>
 
-Query Parser::parse() {
+std::expected<Query, std::string> Parser::parse(std::string_view text) {
+  try {
+    tokens = Lexer{}.tokenize(text);
+    position = 0;
+    return parseQuery();
+  } catch (const std::runtime_error &e) {
+    return std::unexpected(e.what());
+  }
+}
+
+Query Parser::parseQuery() {
   Query query;
 
   expect(TokenType::Select, "SELECT");

@@ -1,19 +1,22 @@
 #pragma once
+#include <expected>
 #include <memory>
 #include <query/query.hpp>
 #include <query/token.hpp>
+#include <string>
+#include <string_view>
 #include <vector>
 
 class Parser {
 public:
-  explicit Parser(std::vector<Token> tokens) : tokens(std::move(tokens)) {}
-  Query parse();
+  std::expected<Query, std::string> parse(std::string_view text);
 
 private:
   std::vector<Token> tokens;
   size_t position = 0;
 
   // parsing functions
+  Query parseQuery();
   void parseColumns(Query &query);
   void parseOrderBy(Query &query);
   void parseLimit(Query &query);

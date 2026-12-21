@@ -23,6 +23,8 @@ struct Expression {
   // used when kind == And / Or / Not
   std::unique_ptr<Expression> left_side;
   std::unique_ptr<Expression> right_side;
+
+  void print() const;
 };
 
 struct OrderBy {
@@ -36,4 +38,6 @@ struct Query {
   std::optional<size_t> limit;       // empty = no LIMIT
   std::vector<OrderBy> order_by;     // columns and asc/desc
   std::unique_ptr<Expression> where; // AST, empty = no WHERE
+
+  void print() const;
 };
