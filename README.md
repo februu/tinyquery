@@ -10,11 +10,18 @@ _tinyquery is a minimal CSV query tool that uses SQL-like syntax._
 
 **Features:**
 
-- _coming soon_
+- _coming soon, idk yet_
 
 ## Quick start
 
 ```bash
 cmake -S . -B build && cmake --build build
 ./build/tq <path/to/file.csv> [query]
+```
+
+Or if you have `just` installed:
+
+```bash
+just generate
+just run <file.csv> [query]
 ```

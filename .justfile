@@ -4,5 +4,5 @@ generate:
 build:
     cmake --build build
 
-run *QUERY: build
-    ./build/tq "{{QUERY}}"
+run file *QUERY: build
+    ./build/tq "{{file}}" "{{QUERY}}"

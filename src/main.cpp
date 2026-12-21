@@ -6,13 +6,15 @@
 
 int main(int argc, char *argv[]) {
 
-  // 1. load csv into memory, we need to detect schema and types
-
-  // 2. parse sql query from args
-  if (argc < 2)
+  if (argc < 3)
     return EXIT_FAILURE;
 
-  const auto query = Parser{}.parse(argv[1]);
+  // 1. load csv into memory, we need to detect schema and types
+  std::print("filename: {}\n", argv[1]);
+
+  // 2. parse sql query from args
+
+  const auto query = Parser{}.parse(argv[2]);
   if (!query) {
     std::print(stderr, "Invalid query: {}\n", query.error());
     return EXIT_FAILURE;
