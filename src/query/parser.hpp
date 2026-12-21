@@ -19,6 +19,7 @@ private:
   void parseLimit(Query &query);
   void parseWhere(Query &query);
   std::unique_ptr<Expression> parseComparison();
+  std::unique_ptr<Expression> parseOr();
   std::unique_ptr<Expression> parseAnd();
   Value parseValue();
 

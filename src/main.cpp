@@ -16,6 +16,13 @@ void printExpression(const Expression &e) {
     printExpression(*e.right_side);
     std::print(")");
     break;
+  case Expression::Kind::Or:
+    std::print("(");
+    printExpression(*e.left_side);
+    std::print(" OR ");
+    printExpression(*e.right_side);
+    std::print(")");
+    break;
   default:
     std::print("?");
   }

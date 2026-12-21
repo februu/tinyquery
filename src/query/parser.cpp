@@ -67,7 +67,7 @@ void Parser::parseLimit(Query &query) {
   query.limit = value;
 }
 
-void Parser::parseWhere(Query &query) { query.where = parseAnd(); }
+void Parser::parseWhere(Query &query) { query.where = parseOr(); }
 
 static bool isComparisonOperator(TokenType type) {
   return type == TokenType::Equal || type == TokenType::NotEqual ||
@@ -106,6 +106,20 @@ Value Parser::parseValue() {
   throw std::runtime_error("Expected a column, number or string at position " +
                            std::to_string(token.position) + ", got '" +
                            std::string(token.text) + "'");
+}
+
+std::unique_ptr<Expression> Parser::parseOr() {
+  auto left = parseAnd();
+
+  while (match(TokenType::Or)) {
+    auto node = std::make_unique<Expression>();
+    node->kind = Expression::Kind::Or;
+    node->left_side = std::move(left);
+    node->right_side = parseAnd();
+    left = std::move(node);
+  }
+
+  return left;
 }
 
 std::unique_ptr<Expression> Parser::parseAnd() {
