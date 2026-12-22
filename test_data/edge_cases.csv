@@ -1,0 +1,13 @@
+id,first name,city,order,temperature,code,notes,nothing
+1,Anna,Kraków,3,-5.5,42,plain note,
+2,Jan,Gdańsk,1,12,A7,"Kowalski, Jan",
+3,Zofia,Łódź,2,-0.5,007,"She said ""hi""",
+4,Piotr,New York,3,0,B12,"line one
+line two",
+5,  Ewa  ,Kraków,,21.25,42,  spaces around  ,
+6,"  Ola  ",Poznań,5,-12,,"",
+7,Łukasz,,4,,C3,zażółć gęślą jaźń,
+8,Anna,Gdańsk,1,-5.5,42,,
+9,Jürgen,München,2,30,x,"comma, ""quote"" and
+newline",
+10,Anna,Kraków,3,100,9,last,
