@@ -1,5 +1,6 @@
 #include <cstdio>
 #include <cstdlib>
+#include <csv/csv.hpp>
 #include <print>
 #include <query/parser.hpp>
 #include <query/query.hpp>
@@ -10,7 +11,11 @@ int main(int argc, char *argv[]) {
     return EXIT_FAILURE;
 
   // 1. load csv into memory, we need to detect schema and types
-  std::print("filename: {}\n", argv[1]);
+  const auto table = load_csv(argv[1]);
+  if (!table) {
+    std::print(stderr, "Invalid CSV: {}\n", table.error());
+    return EXIT_FAILURE;
+  }
 
   // 2. parse sql query from args
 
