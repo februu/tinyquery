@@ -11,6 +11,7 @@ add_executable(tq
     src/query/query.cpp
     src/query/lexer.cpp
     src/query/parser.cpp
+    src/csv/csv.cpp
 )
 
 target_include_directories(tq PRIVATE src)
