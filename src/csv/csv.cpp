@@ -1,5 +1,10 @@
 #include <csv/csv.hpp>
+
+#include <charconv>
+#include <cmath>
 #include <format>
+#include <system_error>
+#include <unordered_set>
 #include <utility>
 
 namespace {
@@ -162,4 +167,168 @@ std::string_view field_value(const Field &field) {
         : trim(field.text);
 }
 
+std::optional<double> parse_number(std::string_view s) {
+    if (s.empty())
+        return std::nullopt;
+
+    if (s.front() == '+') {
+        s.remove_prefix(1);
+
+        if (s.empty() || s.front() == '-' || s.front() == '+')
+            return std::nullopt;
+    }
+
+    double value{};
+    const auto end = s.data() + s.size();
+
+    const auto [ptr, ec] =
+        std::from_chars(s.data(), end, value);
+
+    if (ec != std::errc{} || ptr != end || !std::isfinite(value))
+        return std::nullopt;
+
+    return value;
+}
+
+bool looks_like_header(const Record &record) {
+    for (const auto &field : record.fields) {
+        if (parse_number(field_value(field)))
+            return false;
+    }
+
+    return true;
+}
+
 } //namespace
+
+std::optional<size_t>
+Table::column_index(std::string_view name) const {
+    for (size_t i = 0; i < columns.size(); ++i) {
+        if (columns[i] == name)
+            return i;
+    }
+    return std::nullopt;
+}
+
+const char *to_string(ColumnType type) {
+    switch (type) {
+    case ColumnType::Null:
+        return "null";
+
+    case ColumnType::Number:
+        return "number";
+
+    case ColumnType::String:
+        return "string";
+    }
+    return "?";
+}
+
+std::expected<Table, std::string>
+parse_csv(std::string_view text, char delimiter, Header header) {
+    if (delimiter == '"' || delimiter == '\n' ||
+        delimiter == '\r' || delimiter == '\0')
+        return std::unexpected("invalid delimiter");
+
+    // Remove UTF-8 BOM
+    if (text.starts_with("\xEF\xBB\xBF"))
+        text.remove_prefix(3);
+
+    auto records = split_records(text, delimiter);
+
+    if (!records)
+        return std::unexpected(records.error());
+
+    if (records->empty())
+        return std::unexpected("file is empty");
+
+    Table table;
+
+    const auto &first_record = records->front();
+    const size_t column_count = first_record.fields.size();
+
+    const bool has_header =
+        header == Header::Present ||
+        (header == Header::Auto &&
+         looks_like_header(first_record));
+
+    // Detect or generate column names
+    std::unordered_set<std::string> seen;
+
+    for (size_t c = 0; c < column_count; ++c) {
+        std::string name;
+
+        if (has_header)
+            name = field_value(first_record.fields[c]);
+
+        if (name.empty())
+            name = std::format("col{}", c + 1);
+
+        if (!seen.insert(name).second)
+            return std::unexpected(
+                std::format(
+                    "line {}: duplicate column name '{}'",
+                    first_record.line, name
+                )
+            );
+        table.columns.push_back(std::move(name));
+    }
+
+    const size_t first_data_row = has_header ? 1 : 0;
+
+    // Detect column types
+    table.types.resize(column_count, ColumnType::Null);
+
+    for (size_t r = first_data_row; r < records->size(); ++r) {
+        const auto &record = (*records)[r];
+
+        if (record.fields.size() != column_count)
+            return std::unexpected(
+                std::format(
+                    "line {}: expected {} fields, got {}",
+                    record.line,
+                    column_count,
+                    record.fields.size()
+                )
+            );
+
+        for (size_t c = 0; c < column_count; ++c) {
+            const auto value = field_value(record.fields[c]);
+            auto &type = table.types[c];
+
+            if (value.empty() || type == ColumnType::String)
+                continue;
+
+            if (parse_number(value))
+                type = ColumnType::Number;
+            else
+                type = ColumnType::String;
+        }
+    }
+
+    // Convert fields into typed cells
+    table.rows.reserve(records->size() - first_data_row);
+
+    for (size_t r = first_data_row; r < records->size(); ++r) {
+        const auto &record = (*records)[r];
+
+        std::vector<Cell> row;
+        row.reserve(column_count);
+
+        for (size_t c = 0; c < column_count; ++c) {
+            const auto value = field_value(record.fields[c]);
+
+            if (value.empty())
+                row.emplace_back(std::monostate{});
+
+            else if (table.types[c] == ColumnType::Number)
+                row.emplace_back(*parse_number(value));
+
+            else
+                row.emplace_back(std::string{value});
+        }
+
+        table.rows.push_back(std::move(row));
+    }
+    return table;
+}
