@@ -7,13 +7,15 @@
 
 int main(int argc, char *argv[]) {
 
-  if (argc < 3)
+  if (argc < 3) {
+    std::print(stderr, "Usage: tq <file.csv> <query>\n");
     return EXIT_FAILURE;
+  }
 
   // 1. load csv into memory, we need to detect schema and types
   const auto table = load_csv(argv[1]);
   if (!table) {
-    std::print(stderr, "Invalid CSV: {}\n", table.error());
+    std::print(stderr, "CSV error: {}\n", table.error());
     return EXIT_FAILURE;
   }
 
@@ -21,7 +23,7 @@ int main(int argc, char *argv[]) {
 
   const auto query = Parser{}.parse(argv[2]);
   if (!query) {
-    std::print(stderr, "Invalid query: {}\n", query.error());
+    std::print(stderr, "Query error: {}\n", query.error());
     return EXIT_FAILURE;
   }
 
