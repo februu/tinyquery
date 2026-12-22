@@ -3,6 +3,8 @@
 #include <charconv>
 #include <cmath>
 #include <format>
+#include <fstream>
+#include <sstream>
 #include <system_error>
 #include <unordered_set>
 #include <utility>
@@ -330,5 +332,31 @@ parse_csv(std::string_view text, char delimiter, Header header) {
 
         table.rows.push_back(std::move(row));
     }
+    return table;
+}
+
+std::expected<Table, std::string>
+load_csv(const std::string &path, char delimiter, Header header) {
+    std::ifstream file(path, std::ios::binary);
+
+    if (!file)
+        return std::unexpected(
+            std::format("cannot open file '{}'", path)
+        );
+
+    std::ostringstream buffer;
+    buffer << file.rdbuf();
+
+    if (file.bad() || buffer.bad())
+        return std::unexpected(
+            std::format("error while reading file '{}'", path)
+        );
+
+    auto table = parse_csv(buffer.str(), delimiter, header);
+
+    if (!table)
+        return std::unexpected(
+            std::format("{}: {}", path, table.error())
+        );
     return table;
 }
