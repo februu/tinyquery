@@ -360,3 +360,88 @@ load_csv(const std::string &path, char delimiter, Header header) {
         );
     return table;
 }
+
+std::expected<void, std::string>
+save_csv(const Table &table, const std::string &path, char delimiter) {
+
+    if (delimiter == '"' || delimiter == '\n' ||
+        delimiter == '\r' || delimiter == '\0')
+        return std::unexpected("invalid delimiter");
+
+    // Validate table before opening the output file
+    for (const auto &row : table.rows) {
+        if (row.size() != table.columns.size())
+            return std::unexpected("invalid row size");
+    }
+
+    std::ofstream file(path, std::ios::binary);
+
+    if (!file)
+        return std::unexpected(
+            std::format("cannot open file '{}'", path)
+        );
+
+    // Write a single CSV field
+    const auto write_field = [&](std::string_view value) {
+        const bool needs_quotes =
+            value.empty() ||
+            value.find(delimiter) != std::string_view::npos ||
+            value.find_first_of("\"\r\n") != std::string_view::npos ||
+            value != trim(value);
+
+        if (!needs_quotes) {
+            file << value;
+            return;
+        }
+
+        file << '"';
+
+        for (char c : value) {
+            if (c == '"')
+                file << '"';
+
+            file << c;
+        }
+
+        file << '"';
+    };
+
+    // Write column names
+    for (size_t c = 0; c < table.columns.size(); ++c) {
+        if (c != 0)
+            file << delimiter;
+
+        write_field(table.columns[c]);
+    }
+
+    file << '\n';
+
+    // Write rows
+    for (const auto &row : table.rows) {
+        for (size_t c = 0; c < row.size(); ++c) {
+            if (c != 0)
+                file << delimiter;
+
+            const Cell &cell = row[c];
+
+            if (const auto *number = std::get_if<double>(&cell))
+                file << std::format("{}", *number);
+
+            else if (const auto *text = std::get_if<std::string>(&cell))
+                write_field(*text);
+
+            else if (row.size() == 1)
+                file << "\"\"";
+        }
+
+        file << '\n';
+    }
+
+    file.close();
+
+    if (!file)
+        return std::unexpected(
+            std::format("error while writing file '{}'", path)
+        );
+    return {};
+}
